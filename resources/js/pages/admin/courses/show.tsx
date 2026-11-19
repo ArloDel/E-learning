@@ -1,22 +1,32 @@
+import { AddLessonDialog } from '@/components/add-lesson-dialog';
 import { ConfirmDelete } from '@/components/confirm-delete';
 import { EmptyState } from '@/components/empty-state';
 import { Page } from '@/components/page';
+import { SortableLessonList } from '@/components/sortable-lesson-list';
 import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import AppLayout from '@/layouts/app-layout';
-import { lessonNumber } from '@/lib/format';
-import { type BreadcrumbItem, type Course } from '@/types';
+import { type BreadcrumbItem, type Course, type Lesson } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { MoreHorizontal } from 'lucide-react';
-import { useState } from 'react';
+import { MoreHorizontal, Plus } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 
 export default function AdminCourseShow({ course }: { course: Course }) {
     const [updatingStatus, setUpdatingStatus] = useState(false);
-    const [confirmOpen, setConfirmOpen] = useState(false);
+    const [confirmCourseDelete, setConfirmCourseDelete] = useState(false);
     const [deleting, setDeleting] = useState(false);
+
+    // Local copy so reordering is optimistic; re-synced whenever the server sends new props.
+    const [lessons, setLessons] = useState<Lesson[]>(course.lessons);
+    const [savingOrder, setSavingOrder] = useState(false);
+    const [addOpen, setAddOpen] = useState(false);
+    const [lessonToDelete, setLessonToDelete] = useState<Lesson | null>(null);
+
+    useEffect(() => setLessons(course.lessons), [course.lessons]);
 
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Course', href: route('admin.courses.index') },
@@ -35,11 +45,49 @@ export default function AdminCourseShow({ course }: { course: Course }) {
         );
     };
 
-    const destroy = () =>
+    const reorder = (next: Lesson[]) => {
+        const previous = lessons;
+        setLessons(next);
+        router.patch(
+            route('admin.lessons.reorder', course.id),
+            { ids: next.map((l) => l.id) },
+            {
+                preserveScroll: true,
+                preserveState: true,
+                onStart: () => setSavingOrder(true),
+                onFinish: () => setSavingOrder(false),
+                onError: (errors) => {
+                    setLessons(previous);
+                    toast.error(errors.ids ?? 'Urutan gagal disimpan.');
+                },
+            },
+        );
+    };
+
+    const destroyLesson = () => {
+        if (!lessonToDelete) return;
+        router.delete(route('admin.lessons.destroy', lessonToDelete.id), {
+            preserveScroll: true,
+            onStart: () => setDeleting(true),
+            onFinish: () => {
+                setDeleting(false);
+                setLessonToDelete(null);
+            },
+        });
+    };
+
+    const destroyCourse = () =>
         router.delete(route('admin.courses.destroy', course.id), {
             onStart: () => setDeleting(true),
             onFinish: () => setDeleting(false),
         });
+
+    const addButton = (
+        <Button onClick={() => setAddOpen(true)}>
+            <Plus strokeWidth={1.5} />
+            Tambah lesson
+        </Button>
+    );
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -77,7 +125,10 @@ export default function AdminCourseShow({ course }: { course: Course }) {
                                     <DropdownMenuItem asChild>
                                         <a href={route('courses.index')}>Lihat sebagai student</a>
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setConfirmOpen(true)}>
+                                    <DropdownMenuItem
+                                        className="text-destructive focus:text-destructive"
+                                        onSelect={() => setConfirmCourseDelete(true)}
+                                    >
                                         Hapus course
                                     </DropdownMenuItem>
                                 </DropdownMenuContent>
@@ -87,34 +138,40 @@ export default function AdminCourseShow({ course }: { course: Course }) {
                     <p className="text-muted-foreground max-w-prose text-sm whitespace-pre-line">{course.description}</p>
                 </section>
 
-                {/* Lessons (read-only for now; management is added in the lesson step) */}
                 <section className="flex flex-col gap-4">
-                    <h2 className="text-base font-semibold">
-                        Lesson <span className="text-muted-foreground font-normal tabular-nums">· {course.lessons.length}</span>
-                    </h2>
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                        <h2 className="text-base font-semibold">
+                            Lesson <span className="text-muted-foreground font-normal tabular-nums">· {lessons.length}</span>
+                            {savingOrder && <span className="text-muted-foreground ml-2 text-xs font-normal">Menyimpan urutan…</span>}
+                        </h2>
+                        {lessons.length > 0 && addButton}
+                    </div>
 
-                    {course.lessons.length === 0 ? (
-                        <EmptyState title="Course ini belum punya lesson." />
+                    {lessons.length === 0 ? (
+                        <EmptyState title="Course ini belum punya lesson." action={addButton} />
                     ) : (
-                        <ol className="divide-border border-border divide-y border-y">
-                            {course.lessons.map((lesson) => (
-                                <li key={lesson.id} className="flex items-center gap-4 py-3">
-                                    <span className="text-muted-foreground w-6 text-sm tabular-nums">{lessonNumber(lesson.position)}</span>
-                                    <span className="min-w-0 flex-1 truncate text-sm font-medium">{lesson.title}</span>
-                                    <StatusBadge status={lesson.video?.status ?? 'none'} />
-                                </li>
-                            ))}
-                        </ol>
+                        <SortableLessonList lessons={lessons} onReorder={reorder} onDelete={setLessonToDelete} disabled={savingOrder} />
                     )}
                 </section>
             </Page>
 
+            <AddLessonDialog courseId={course.id} open={addOpen} onOpenChange={setAddOpen} />
+
             <ConfirmDelete
-                open={confirmOpen}
-                onOpenChange={(open) => !deleting && setConfirmOpen(open)}
+                open={lessonToDelete !== null}
+                onOpenChange={(open) => !open && !deleting && setLessonToDelete(null)}
+                title="Hapus lesson?"
+                description={`"${lessonToDelete?.title}" dan video-nya akan dihapus permanen. Urutan lesson lain akan dirapatkan.`}
+                onConfirm={destroyLesson}
+                processing={deleting}
+            />
+
+            <ConfirmDelete
+                open={confirmCourseDelete}
+                onOpenChange={(open) => !deleting && setConfirmCourseDelete(open)}
                 title="Hapus course?"
-                description={`"${course.title}" beserta ${course.lessons.length} lesson-nya tidak akan tampil lagi untuk admin maupun student.`}
-                onConfirm={destroy}
+                description={`"${course.title}" beserta ${lessons.length} lesson-nya tidak akan tampil lagi untuk admin maupun student.`}
+                onConfirm={destroyCourse}
                 processing={deleting}
             />
         </AppLayout>
