@@ -27,7 +27,25 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('courses.index', absolute: false));
+    }
+
+    public function test_admins_are_redirected_to_the_admin_area_after_login()
+    {
+        $admin = User::factory()->admin()->create();
+
+        $response = $this->post('/login', [
+            'email' => $admin->email,
+            'password' => 'password',
+        ]);
+
+        $response->assertRedirect(route('admin.courses.index', absolute: false));
+    }
+
+    public function test_registration_is_disabled()
+    {
+        $this->get('/register')->assertNotFound();
+        $this->post('/register', [])->assertNotFound();
     }
 
     public function test_users_can_not_authenticate_with_invalid_password()

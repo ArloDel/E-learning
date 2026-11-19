@@ -1,16 +1,31 @@
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function () {
-    return redirect()->route('login');
+/*
+| "/" and "/dashboard" both send the user to the landing page for their role.
+*/
+Route::get('/', function (Request $request) {
+    return $request->user()
+        ? redirect()->route($request->user()->homeRoute())
+        : redirect()->route('login');
 })->name('home');
 
-Route::middleware(['auth'])->group(function () {
-    Route::get('dashboard', function () {
-        return Inertia::render('dashboard');
-    })->name('dashboard');
+Route::middleware('auth')->group(function () {
+    Route::get('dashboard', fn (Request $request) => redirect()->route($request->user()->homeRoute()))
+        ->name('dashboard');
+
+    // Student area (admins may open it to preview what students see).
+    Route::get('courses', fn () => Inertia::render('student/courses/index'))
+        ->name('courses.index');
+
+    // Admin area.
+    Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
+        Route::get('courses', fn () => Inertia::render('admin/courses/index'))
+            ->name('courses.index');
+    });
 });
 
 require __DIR__.'/settings.php';
