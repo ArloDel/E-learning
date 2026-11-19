@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CourseController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -23,8 +24,9 @@ Route::middleware('auth')->group(function () {
 
     // Admin area.
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('courses', fn () => Inertia::render('admin/courses/index'))
-            ->name('courses.index');
+        Route::resource('courses', CourseController::class);
+        Route::patch('courses/{course}/status', [CourseController::class, 'updateStatus'])
+            ->name('courses.status');
     });
 });
 
