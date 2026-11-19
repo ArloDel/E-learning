@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CourseController;
+use App\Http\Controllers\Admin\LessonController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -27,6 +28,12 @@ Route::middleware('auth')->group(function () {
         Route::resource('courses', CourseController::class);
         Route::patch('courses/{course}/status', [CourseController::class, 'updateStatus'])
             ->name('courses.status');
+
+        Route::post('courses/{course}/lessons', [LessonController::class, 'store'])->name('lessons.store');
+        Route::patch('courses/{course}/lessons/reorder', [LessonController::class, 'reorder'])->name('lessons.reorder');
+        Route::get('lessons/{lesson}/edit', [LessonController::class, 'edit'])->name('lessons.edit');
+        Route::put('lessons/{lesson}', [LessonController::class, 'update'])->name('lessons.update');
+        Route::delete('lessons/{lesson}', [LessonController::class, 'destroy'])->name('lessons.destroy');
     });
 });
 
