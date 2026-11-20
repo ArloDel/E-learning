@@ -1,10 +1,10 @@
 import InputError from '@/components/input-error';
 import { Page } from '@/components/page';
-import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { VideoUploader } from '@/components/video-uploader';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem, type LessonVideo } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
@@ -21,11 +21,12 @@ interface Props {
         video: (LessonVideo & { size_bytes: number | null }) | null;
     };
     lessonCount: number;
+    upload: { maxMb: number; mimetypes: string[] };
 }
 
 type LessonForm = { title: string; summary: string };
 
-export default function AdminLessonEdit({ course, lesson, lessonCount }: Props) {
+export default function AdminLessonEdit({ course, lesson, lessonCount, upload }: Props) {
     const { data, setData, put, processing, errors, isDirty } = useForm<LessonForm>({
         title: lesson.title,
         summary: lesson.summary ?? '',
@@ -89,17 +90,7 @@ export default function AdminLessonEdit({ course, lesson, lessonCount }: Props) 
                         </div>
                     </form>
 
-                    <section className="flex flex-col gap-6" aria-labelledby="video-heading">
-                        <div className="flex items-center justify-between gap-4">
-                            <h2 id="video-heading" className="text-base font-semibold">
-                                Video
-                            </h2>
-                            <StatusBadge status={lesson.video?.status ?? 'none'} />
-                        </div>
-                        <div className="border-border bg-muted text-muted-foreground flex aspect-video items-center justify-center rounded-lg border border-dashed p-6 text-center text-sm">
-                            {lesson.video ? <span className="font-mono">{lesson.video.original_name}</span> : 'Belum ada video untuk lesson ini.'}
-                        </div>
-                    </section>
+                    <VideoUploader lessonId={lesson.id} video={lesson.video} maxMb={upload.maxMb} mimetypes={upload.mimetypes} />
                 </div>
             </Page>
         </AppLayout>
