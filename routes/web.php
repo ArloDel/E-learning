@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\LessonController;
+use App\Http\Controllers\Admin\LessonVideoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -34,6 +35,11 @@ Route::middleware('auth')->group(function () {
         Route::get('lessons/{lesson}/edit', [LessonController::class, 'edit'])->name('lessons.edit');
         Route::put('lessons/{lesson}', [LessonController::class, 'update'])->name('lessons.update');
         Route::delete('lessons/{lesson}', [LessonController::class, 'destroy'])->name('lessons.destroy');
+
+        Route::post('lessons/{lesson}/video', [LessonVideoController::class, 'init'])->name('videos.init');
+        Route::delete('lessons/{lesson}/video', [LessonVideoController::class, 'destroy'])->name('videos.destroy');
+        Route::post('videos/{video}/file', [LessonVideoController::class, 'upload'])->name('videos.upload');
+        Route::post('videos/{video}/fail', [LessonVideoController::class, 'fail'])->name('videos.fail');
     });
 });
 
