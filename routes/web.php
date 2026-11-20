@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\LessonController;
 use App\Http\Controllers\Admin\LessonVideoController;
+use App\Http\Controllers\VideoStreamController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -23,6 +24,9 @@ Route::middleware('auth')->group(function () {
     // Student area (admins may open it to preview what students see).
     Route::get('courses', fn () => Inertia::render('student/courses/index'))
         ->name('courses.index');
+
+    // Private video stream (authorized per request, supports Range).
+    Route::get('lessons/{lesson}/video', VideoStreamController::class)->name('lessons.video');
 
     // Admin area.
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
