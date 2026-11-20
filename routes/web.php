@@ -3,10 +3,10 @@
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\LessonController;
 use App\Http\Controllers\Admin\LessonVideoController;
+use App\Http\Controllers\Student\CourseController as StudentCourseController;
 use App\Http\Controllers\VideoStreamController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 /*
 | "/" and "/dashboard" both send the user to the landing page for their role.
@@ -22,8 +22,8 @@ Route::middleware('auth')->group(function () {
         ->name('dashboard');
 
     // Student area (admins may open it to preview what students see).
-    Route::get('courses', fn () => Inertia::render('student/courses/index'))
-        ->name('courses.index');
+    Route::get('courses', [StudentCourseController::class, 'index'])->name('courses.index');
+    Route::get('courses/{course:slug}', [StudentCourseController::class, 'show'])->name('courses.show');
 
     // Private video stream (authorized per request, supports Range).
     Route::get('lessons/{lesson}/video', VideoStreamController::class)->name('lessons.video');
