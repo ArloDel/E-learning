@@ -24,6 +24,9 @@ Route::middleware('auth')->group(function () {
     // Student area (admins may open it to preview what students see).
     Route::get('courses', [StudentCourseController::class, 'index'])->name('courses.index');
     Route::get('courses/{course:slug}', [StudentCourseController::class, 'show'])->name('courses.show');
+    Route::get('courses/{course:slug}/lessons/{lesson}', [StudentCourseController::class, 'lesson'])
+        ->scopeBindings()
+        ->name('courses.lessons.show');
 
     // Private video stream (authorized per request, supports Range).
     Route::get('lessons/{lesson}/video', VideoStreamController::class)->name('lessons.video');
