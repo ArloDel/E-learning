@@ -1,12 +1,13 @@
 import InputError from '@/components/input-error';
 import { Page } from '@/components/page';
+import { QuestionManager } from '@/components/question-manager';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { VideoUploader } from '@/components/video-uploader';
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem, type LessonVideo } from '@/types';
+import { type BreadcrumbItem, type LessonVideo, type Question } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Loader } from 'lucide-react';
 import { type FormEventHandler } from 'react';
@@ -21,12 +22,14 @@ interface Props {
         video: (LessonVideo & { size_bytes: number | null }) | null;
     };
     lessonCount: number;
+    questions: Question[];
+    maxOptions: number;
     upload: { maxMb: number; mimetypes: string[] };
 }
 
 type LessonForm = { title: string; summary: string };
 
-export default function AdminLessonEdit({ course, lesson, lessonCount, upload }: Props) {
+export default function AdminLessonEdit({ course, lesson, lessonCount, questions, maxOptions, upload }: Props) {
     const { data, setData, put, processing, errors, isDirty } = useForm<LessonForm>({
         title: lesson.title,
         summary: lesson.summary ?? '',
@@ -92,6 +95,8 @@ export default function AdminLessonEdit({ course, lesson, lessonCount, upload }:
 
                     <VideoUploader lessonId={lesson.id} video={lesson.video} maxMb={upload.maxMb} mimetypes={upload.mimetypes} />
                 </div>
+
+                <QuestionManager lessonId={lesson.id} questions={questions} maxOptions={maxOptions} />
             </Page>
         </AppLayout>
     );

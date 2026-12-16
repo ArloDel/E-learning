@@ -109,3 +109,10 @@ export interface StudentLesson {
     has_video: boolean;
     duration_seconds: number | null;
 }
+
+export interface Question {
+    id: number;
+    body: string;
+    options: string[];
+    correct_option: number;
+}
