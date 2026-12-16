@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\LessonController;
 use App\Http\Controllers\Admin\LessonVideoController;
+use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\Student\CourseController as StudentCourseController;
 use App\Http\Controllers\VideoStreamController;
 use Illuminate\Http\Request;
@@ -47,6 +48,10 @@ Route::middleware('auth')->group(function () {
         Route::delete('lessons/{lesson}/video', [LessonVideoController::class, 'destroy'])->name('videos.destroy');
         Route::post('videos/{video}/file', [LessonVideoController::class, 'upload'])->name('videos.upload');
         Route::post('videos/{video}/fail', [LessonVideoController::class, 'fail'])->name('videos.fail');
+
+        Route::post('lessons/{lesson}/questions', [QuestionController::class, 'store'])->name('questions.store');
+        Route::put('questions/{question}', [QuestionController::class, 'update'])->name('questions.update');
+        Route::delete('questions/{question}', [QuestionController::class, 'destroy'])->name('questions.destroy');
     });
 });
 

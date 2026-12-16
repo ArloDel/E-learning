@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\LessonRequest;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\LessonVideo;
+use App\Models\Question;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -38,6 +39,8 @@ class LessonController extends Controller
                 'video' => $lesson->video?->only(['id', 'status', 'original_name', 'size_bytes', 'duration_seconds', 'error_message']),
             ],
             'lessonCount' => $course->lessons()->count(),
+            'questions' => $lesson->questions()->get(['id', 'body', 'options', 'correct_option']),
+            'maxOptions' => Question::MAX_OPTIONS,
             'upload' => [
                 'maxMb' => config('elearning.video_max_mb'),
                 'mimetypes' => config('elearning.video_mimetypes'),
