@@ -24,6 +24,7 @@ Dokumen desain ada di Google Drive: **[Folder dokumen LearnHub](https://drive.go
 | Authentication | Login admin/student dan redirect sesuai role. `/admin/*` mengembalikan 403 untuk student. Tidak ada registrasi publik. |
 | Course management | Daftar dengan pencarian, filter status, dan paginasi. Tambah, edit, hapus (soft delete), dan toggle publish. |
 | Lesson management | Tambah (dialog), edit, hapus, dan urutkan lesson lewat drag mouse, drag keyboard, atau tombol ↑/↓. |
+| Soal pilihan ganda | Di halaman edit lesson, admin bisa menambah, mengedit, dan menghapus soal. Tiap soal punya 2–5 opsi dengan satu jawaban benar. |
 | Video upload | Upload XHR dengan progress bar dan tombol batal. Status `uploading` / `ready` / `failed`, ganti video, hapus video. |
 | Student view | Katalog course published, detail course, dan pemutar lesson dengan navigasi sebelumnya/berikutnya. |
 | Akses video | File disimpan privat dan diputar lewat route yang dicek policy-nya. Mendukung HTTP Range, jadi video bisa di-seek. |
