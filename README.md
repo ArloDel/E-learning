@@ -24,7 +24,7 @@ Dokumen desain ada di Google Drive: **[Folder dokumen LearnHub](https://drive.go
 | Authentication | Login admin/student dan redirect sesuai role. `/admin/*` mengembalikan 403 untuk student. Tidak ada registrasi publik. |
 | Course management | Daftar dengan pencarian, filter status, dan paginasi. Tambah, edit, hapus (soft delete), dan toggle publish. |
 | Lesson management | Tambah (dialog), edit, hapus, dan urutkan lesson lewat drag mouse, drag keyboard, atau tombol ↑/↓. |
-| Soal pilihan ganda | Di halaman edit lesson, admin bisa menambah, mengedit, dan menghapus soal. Tiap soal punya 2–5 opsi dengan satu jawaban benar. |
+| Soal pilihan ganda | Di halaman edit lesson, admin bisa menambah, mengedit, dan menghapus soal. Tiap soal punya 2–5 opsi dengan satu jawaban benar. Student mengerjakannya di bawah video dan langsung tahu benar atau salah. Jawaban dicek di server, jadi kunci jawaban tidak dikirim ke browser. |
 | Video upload | Upload XHR dengan progress bar dan tombol batal. Status `uploading` / `ready` / `failed`, ganti video, hapus video. |
 | Student view | Katalog course published, detail course, dan pemutar lesson dengan navigasi sebelumnya/berikutnya. |
 | Akses video | File disimpan privat dan diputar lewat route yang dicek policy-nya. Mendukung HTTP Range, jadi video bisa di-seek. |
@@ -121,6 +121,7 @@ Test mencakup:
 - upload video (sukses, file tidak valid, batal, ganti video, upload macet)
 - otorisasi streaming (published/draft/belum ready/guest, termasuk respons `206` untuk Range)
 - tampilan student
+- soal pilihan ganda (kelola oleh admin, cek jawaban oleh student)
 
 ## Struktur singkat
 
@@ -174,6 +175,7 @@ Pemutaran: `GET /lessons/{id}/video` → `LessonPolicy@streamVideo`.
 - **Tanpa resumable upload.** Upload besar di koneksi lambat yang terputus harus diulang dari awal.
 - **Streaming lewat PHP dari disk lokal** cocok untuk demo, tetapi tidak untuk trafik tinggi. Di production idealnya memakai object storage + signed URL/CDN.
 - **Tanpa DRM.** Student yang berhak secara teknis tetap bisa mengunduh video.
-- **Tanpa progres belajar, enrollment, kuis, atau registrasi mandiri.** Akun dibuat lewat seeder.
+- **Tanpa progres belajar, enrollment, atau registrasi mandiri.** Akun dibuat lewat seeder.
+- **Soal hanya untuk latihan.** Jawaban dan nilai student tidak disimpan.
 - **Tidak ada UI untuk memulihkan course yang terhapus** (soft delete) maupun untuk force delete.
 - Halaman bawaan starter kit selain login (pengaturan profil/password, lupa/reset password, verifikasi email) masih berbahasa Inggris dan belum diselaraskan penuh dengan gaya desain. Pengiriman email reset password memakai `MAIL_MAILER=log`, jadi email tidak benar-benar terkirim.
