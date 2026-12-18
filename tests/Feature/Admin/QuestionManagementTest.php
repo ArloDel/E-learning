@@ -21,7 +21,7 @@ class QuestionManagementTest extends TestCase
     {
         parent::setUp();
         $this->admin = User::factory()->admin()->create();
-        $this->lesson = Lesson::factory()->create();
+        $this->lesson = Lesson::factory()->quiz()->create();
     }
 
     private function payload(array $overrides = []): array
@@ -38,10 +38,22 @@ class QuestionManagementTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('admin.lessons.edit', $this->lesson))
             ->assertInertia(fn (Assert $page) => $page
+                ->where('lesson.type', 'quiz')
                 ->where('maxOptions', 5)
                 ->where('questions.0.body', 'Apa itu route?')
                 ->where('questions.0.options', ['URL', 'Model', 'View'])
                 ->where('questions.0.correct_option', 0));
+    }
+
+    public function test_material_lessons_cannot_have_questions()
+    {
+        $material = Lesson::factory()->create();
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.questions.store', $material), $this->payload())
+            ->assertNotFound();
+
+        $this->assertSame(0, Question::count());
     }
 
     public function test_five_options_allowed_six_rejected()

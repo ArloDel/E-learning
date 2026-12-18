@@ -26,7 +26,7 @@ class LessonVideoController extends Controller
 {
     public function init(Request $request, Lesson $lesson): JsonResponse
     {
-        abort_if($lesson->course === null, 404);
+        abort_if($lesson->course === null || $lesson->isQuiz(), 404);
 
         $maxBytes = config('elearning.video_max_mb') * 1024 * 1024;
 

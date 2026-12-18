@@ -9,13 +9,13 @@ use App\Models\Question;
 use Illuminate\Http\RedirectResponse;
 
 /**
- * Multiple-choice questions per lesson (2–5 options, one correct). Managed on the lesson edit page.
+ * Multiple-choice questions of a quiz lesson (2–5 options, one correct). Managed on the lesson edit page.
  */
 class QuestionController extends Controller
 {
     public function store(QuestionRequest $request, Lesson $lesson): RedirectResponse
     {
-        abort_if($lesson->course === null, 404);
+        abort_unless($lesson->course && $lesson->isQuiz(), 404);
         $lesson->questions()->create($request->validated());
 
         return back()->with('success', 'Soal ditambahkan.');

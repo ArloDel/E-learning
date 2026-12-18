@@ -33,6 +33,7 @@ class LessonController extends Controller
             'course' => $course->only(['id', 'title']),
             'lesson' => [
                 'id' => $lesson->id,
+                'type' => $lesson->type,
                 'title' => $lesson->title,
                 'summary' => $lesson->summary,
                 'position' => $lesson->position,

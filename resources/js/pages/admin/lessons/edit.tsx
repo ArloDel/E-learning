@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { VideoUploader } from '@/components/video-uploader';
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem, type LessonVideo, type Question } from '@/types';
+import { type BreadcrumbItem, type LessonType, type LessonVideo, type Question } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { Loader } from 'lucide-react';
 import { type FormEventHandler } from 'react';
@@ -16,6 +16,7 @@ interface Props {
     course: { id: number; title: string };
     lesson: {
         id: number;
+        type: LessonType;
         title: string;
         summary: string | null;
         position: number;
@@ -35,6 +36,8 @@ export default function AdminLessonEdit({ course, lesson, lessonCount, questions
         summary: lesson.summary ?? '',
     });
 
+    const isQuiz = lesson.type === 'quiz';
+
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Course', href: route('admin.courses.index') },
         { title: course.title, href: route('admin.courses.show', course.id) },
@@ -52,7 +55,7 @@ export default function AdminLessonEdit({ course, lesson, lessonCount, questions
             <Page>
                 <div className="flex flex-col gap-1">
                     <p className="text-muted-foreground text-xs tabular-nums">
-                        Lesson {lesson.position} dari {lessonCount}
+                        {isQuiz ? 'Soal' : 'Materi'} · Lesson {lesson.position} dari {lessonCount}
                     </p>
                     <h1 className="text-2xl font-semibold tracking-tight">{lesson.title}</h1>
                 </div>
@@ -76,7 +79,7 @@ export default function AdminLessonEdit({ course, lesson, lessonCount, questions
 
                         <div className="flex flex-col gap-2">
                             <Label htmlFor="summary">
-                                Ringkasan <span className="text-muted-foreground font-normal">(opsional)</span>
+                                {isQuiz ? 'Petunjuk' : 'Ringkasan'} <span className="text-muted-foreground font-normal">(opsional)</span>
                             </Label>
                             <Textarea id="summary" value={data.summary} onChange={(e) => setData('summary', e.target.value)} rows={5} />
                             <InputError message={errors.summary} />
@@ -93,10 +96,12 @@ export default function AdminLessonEdit({ course, lesson, lessonCount, questions
                         </div>
                     </form>
 
-                    <VideoUploader lessonId={lesson.id} video={lesson.video} maxMb={upload.maxMb} mimetypes={upload.mimetypes} />
+                    {isQuiz ? (
+                        <QuestionManager lessonId={lesson.id} questions={questions} maxOptions={maxOptions} />
+                    ) : (
+                        <VideoUploader lessonId={lesson.id} video={lesson.video} maxMb={upload.maxMb} mimetypes={upload.mimetypes} />
+                    )}
                 </div>
-
-                <QuestionManager lessonId={lesson.id} questions={questions} maxOptions={maxOptions} />
             </Page>
         </AppLayout>
     );

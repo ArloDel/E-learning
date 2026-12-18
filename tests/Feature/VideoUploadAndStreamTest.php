@@ -65,6 +65,17 @@ class VideoUploadAndStreamTest extends TestCase
         $this->assertTrue($video->uploader->is($this->admin));
     }
 
+    public function test_quiz_lessons_cannot_have_a_video()
+    {
+        $quiz = Lesson::factory()->quiz()->create();
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->postJson(route('admin.videos.init', $quiz), ['original_name' => 'a.mp4', 'size_bytes' => 1000])
+            ->assertNotFound();
+
+        $this->assertDatabaseCount('lesson_videos', 0);
+    }
+
     public function test_init_rejects_files_over_the_limit()
     {
         config(['elearning.video_max_mb' => 1]);
