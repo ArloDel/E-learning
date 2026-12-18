@@ -4,17 +4,28 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { type LessonType } from '@/types';
 import { useForm } from '@inertiajs/react';
 import { Loader } from 'lucide-react';
 import { type FormEventHandler } from 'react';
 
-type LessonForm = { title: string; summary: string };
+type LessonForm = { type: LessonType; title: string; summary: string };
+
+const TYPES: { value: LessonType; label: string; hint: string }[] = [
+    { value: 'material', label: 'Materi', hint: 'Teks dan video' },
+    { value: 'quiz', label: 'Soal', hint: 'Pilihan ganda' },
+];
 
 /**
  * Adds a lesson without leaving the course page. New lessons go to the end of the list.
  */
 export function AddLessonDialog({ courseId, open, onOpenChange }: { courseId: number; open: boolean; onOpenChange: (open: boolean) => void }) {
-    const { data, setData, post, processing, errors, reset, clearErrors } = useForm<LessonForm>({ title: '', summary: '' });
+    const { data, setData, post, processing, errors, reset, clearErrors } = useForm<LessonForm>({
+        type: 'material',
+        title: '',
+        summary: '',
+    });
+    const isQuiz = data.type === 'quiz';
 
     const close = (next: boolean) => {
         if (!next) {
@@ -38,8 +49,35 @@ export function AddLessonDialog({ courseId, open, onOpenChange }: { courseId: nu
                 <form onSubmit={submit} className="flex flex-col gap-6" noValidate>
                     <DialogHeader>
                         <DialogTitle>Tambah lesson</DialogTitle>
-                        <DialogDescription>Lesson baru ditaruh di urutan terakhir. Video bisa diunggah setelahnya.</DialogDescription>
+                        <DialogDescription>
+                            Lesson baru ditaruh di urutan terakhir. {isQuiz ? 'Soal' : 'Video'} bisa ditambahkan setelahnya.
+                        </DialogDescription>
                     </DialogHeader>
+
+                    <fieldset className="flex flex-col gap-2">
+                        <legend className="mb-2 text-sm font-medium">Jenis lesson</legend>
+                        <div className="grid grid-cols-2 gap-2">
+                            {TYPES.map((type) => (
+                                <label
+                                    key={type.value}
+                                    className="border-input has-[:checked]:border-foreground has-[:focus-visible]:ring-ring flex cursor-pointer items-start gap-3 rounded-md border p-3 has-[:focus-visible]:ring-2"
+                                >
+                                    <input
+                                        type="radio"
+                                        name="lesson-type"
+                                        checked={data.type === type.value}
+                                        onChange={() => setData('type', type.value)}
+                                        className="accent-primary mt-0.5 size-4 shrink-0 outline-none"
+                                    />
+                                    <span className="flex flex-col gap-0.5">
+                                        <span className="text-sm font-medium">{type.label}</span>
+                                        <span className="text-muted-foreground text-xs">{type.hint}</span>
+                                    </span>
+                                </label>
+                            ))}
+                        </div>
+                        <InputError message={errors.type} />
+                    </fieldset>
 
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="lesson-title">Judul</Label>
@@ -57,7 +95,7 @@ export function AddLessonDialog({ courseId, open, onOpenChange }: { courseId: nu
 
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="lesson-summary">
-                            Ringkasan <span className="text-muted-foreground font-normal">(opsional)</span>
+                            {isQuiz ? 'Petunjuk' : 'Ringkasan'} <span className="text-muted-foreground font-normal">(opsional)</span>
                         </Label>
                         <Textarea id="lesson-summary" value={data.summary} onChange={(e) => setData('summary', e.target.value)} rows={3} />
                         <InputError message={errors.summary} />

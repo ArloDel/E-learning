@@ -43,6 +43,7 @@ export interface User {
 }
 
 export type CourseStatus = 'draft' | 'published';
+export type LessonType = 'material' | 'quiz';
 export type VideoStatus = 'uploading' | 'ready' | 'failed';
 
 export interface LessonVideo {

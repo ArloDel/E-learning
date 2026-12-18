@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Enums\LessonType;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\LessonVideo;
@@ -31,11 +32,37 @@ class LessonManagementTest extends TestCase
         Lesson::factory()->for($this->course)->create();
 
         $this->actingAs($this->admin)
-            ->post(route('admin.lessons.store', $this->course), ['title' => 'Routing', 'summary' => null])
+            ->post(route('admin.lessons.store', $this->course), ['type' => 'material', 'title' => 'Routing', 'summary' => null])
             ->assertRedirect()
             ->assertSessionHas('success');
 
         $this->assertSame(2, $this->course->lessons()->where('title', 'Routing')->value('position'));
+    }
+
+    public function test_admin_chooses_material_or_quiz_when_adding()
+    {
+        $this->actingAs($this->admin);
+
+        foreach (['material', 'quiz'] as $type) {
+            $this->post(route('admin.lessons.store', $this->course), ['type' => $type, 'title' => $type])->assertSessionHasNoErrors();
+            $this->assertSame($type, $this->course->lessons()->firstWhere('title', $type)->type->value);
+        }
+
+        foreach ([null, 'mixed'] as $type) {
+            $this->post(route('admin.lessons.store', $this->course), ['type' => $type, 'title' => 'X'])->assertSessionHasErrors('type');
+        }
+    }
+
+    public function test_type_cannot_change_after_creation()
+    {
+        $lesson = Lesson::factory()->quiz()->for($this->course)->create();
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.lessons.update', $lesson), ['type' => 'material', 'title' => 'Baru'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('Baru', $lesson->refresh()->title);
+        $this->assertSame(LessonType::Quiz, $lesson->type);
     }
 
     public function test_lesson_validation()
