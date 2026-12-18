@@ -2,8 +2,8 @@
 
 Aplikasi e-learning sederhana dengan dua peran:
 
-- **Admin** mengelola course, lesson, urutan lesson, dan video.
-- **Student** menelusuri course yang sudah dipublikasikan, lalu menonton video lesson.
+- **Admin** mengelola course, lesson (materi atau soal), urutan lesson, dan video.
+- **Student** menelusuri course yang sudah dipublikasikan, lalu menonton video materi dan mengerjakan soal.
 
 Stack: **Laravel 12 · Inertia.js 2 · React 19 + TypeScript · Tailwind CSS v4 · shadcn/ui**.
 
@@ -23,8 +23,8 @@ Dokumen desain ada di Google Drive: **[Folder dokumen LearnHub](https://drive.go
 |---|---|
 | Authentication | Login admin/student dan redirect sesuai role. `/admin/*` mengembalikan 403 untuk student. Tidak ada registrasi publik. |
 | Course management | Daftar dengan pencarian, filter status, dan paginasi. Tambah, edit, hapus (soft delete), dan toggle publish. |
-| Lesson management | Tambah (dialog), edit, hapus, dan urutkan lesson lewat drag mouse, drag keyboard, atau tombol ↑/↓. |
-| Soal pilihan ganda | Di halaman edit lesson, admin bisa menambah, mengedit, dan menghapus soal. Tiap soal punya 2–5 opsi dengan satu jawaban benar. Student mengerjakannya di bawah video dan langsung tahu benar atau salah. Jawaban dicek di server, jadi kunci jawaban tidak dikirim ke browser. |
+| Lesson management | Saat menambah lesson, admin memilih jenisnya: **Materi** (teks dan video) atau **Soal** (pilihan ganda). Keduanya tidak dicampur dalam satu lesson. Tambah (dialog), edit, hapus, dan urutkan lesson lewat drag mouse, drag keyboard, atau tombol ↑/↓. |
+| Soal pilihan ganda | Di halaman edit lesson berjenis Soal, admin bisa menambah, mengedit, dan menghapus soal. Tiap soal punya 2–5 opsi dengan satu jawaban benar. Student mengerjakannya di halaman tersendiri dan langsung tahu benar atau salah. Jawaban dicek di server, jadi kunci jawaban tidak dikirim ke browser. |
 | Video upload | Upload XHR dengan progress bar dan tombol batal. Status `uploading` / `ready` / `failed`, ganti video, hapus video. |
 | Student view | Katalog course published, detail course, dan pemutar lesson dengan navigasi sebelumnya/berikutnya. |
 | Akses video | File disimpan privat dan diputar lewat route yang dicek policy-nya. Mendukung HTTP Range, jadi video bisa di-seek. |
@@ -127,7 +127,7 @@ Test mencakup:
 
 ```
 app/
-├── Enums/                  Role, CourseStatus, VideoStatus
+├── Enums/                  Role, CourseStatus, LessonType, VideoStatus
 ├── Http/Controllers/
 │   ├── Admin/              CourseController, LessonController, LessonVideoController
 │   ├── Student/            CourseController
@@ -160,14 +160,15 @@ Pemutaran: `GET /lessons/{id}/video` → `LessonPolicy@streamVideo`.
 
 ## Asumsi
 
-- Satu lesson maksimal satu video. Deskripsi course berupa teks biasa.
+- Satu lesson berisi materi **atau** soal. Jenisnya dipilih saat dibuat dan tidak bisa diubah setelahnya.
+- Satu lesson materi maksimal satu video. Deskripsi course berupa teks biasa.
 - Semua student boleh melihat semua course published (tidak ada enrollment).
 - Upload dikirim dalam satu request multipart (tidak dipecah per bagian) dan diproses sinkron tanpa queue.
 - Format video harus sudah bisa diputar browser (H.264 MP4 atau WebM), karena tidak ada transcoding.
 - Durasi video dibaca di browser dari metadata file (tanpa FFmpeg).
 - Saat video diganti, file lama baru dihapus setelah file baru `ready`. Selama upload pengganti berlangsung, video lama tidak diputar untuk student.
 - Hapus course memakai soft delete. Lesson dan file videonya baru dibersihkan saat force delete. Hapus lesson langsung menghapus file videonya.
-- Lesson tanpa video tetap bisa dibuka student untuk membaca ringkasannya, dengan placeholder "Video belum tersedia".
+- Lesson materi tanpa video tetap bisa dibuka student untuk membaca ringkasannya, dengan placeholder "Video belum tersedia".
 
 ## Keterbatasan / belum dikerjakan
 
