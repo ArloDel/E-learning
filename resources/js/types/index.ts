@@ -107,6 +107,8 @@ export interface CatalogCourse {
 
 export interface StudentLesson {
     id: number;
+    type: LessonType;
+    questions_count: number;
     title: string;
     position: number;
     has_video: boolean;

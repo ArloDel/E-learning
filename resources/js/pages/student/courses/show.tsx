@@ -69,10 +69,18 @@ export default function StudentCourseShow({ course, lessons, totalSeconds, first
                                     className="hover:bg-muted flex items-center gap-4 px-2 py-3 transition-colors"
                                 >
                                     <span className="text-muted-foreground w-6 text-sm tabular-nums">{lessonNumber(lesson.position)}</span>
-                                    <span className={lesson.has_video ? 'flex-1 text-sm font-medium' : 'text-muted-foreground flex-1 text-sm'}>
+                                    <span
+                                        className={
+                                            lesson.has_video || lesson.type === 'quiz'
+                                                ? 'flex-1 text-sm font-medium'
+                                                : 'text-muted-foreground flex-1 text-sm'
+                                        }
+                                    >
                                         {lesson.title}
                                     </span>
-                                    {lesson.has_video ? (
+                                    {lesson.type === 'quiz' ? (
+                                        <span className="text-muted-foreground text-xs tabular-nums">Soal · {lesson.questions_count}</span>
+                                    ) : lesson.has_video ? (
                                         <span className="text-muted-foreground text-xs tabular-nums">{formatDuration(lesson.duration_seconds)}</span>
                                     ) : (
                                         <span className="text-muted-foreground text-xs">Video belum tersedia</span>

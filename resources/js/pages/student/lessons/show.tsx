@@ -23,6 +23,7 @@ export default function StudentLessonShow({ course, lesson, lessons, previous, n
         { title: course.title, href: route('courses.show', course.slug) },
         { title: lesson.title, href: route('courses.lessons.show', [course.slug, lesson.id]) },
     ];
+    const isQuiz = lesson.type === 'quiz';
     const lessonHref = (id: number) => route('courses.lessons.show', [course.slug, id]);
 
     return (
@@ -31,7 +32,7 @@ export default function StudentLessonShow({ course, lesson, lessons, previous, n
 
             <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
                 <article className="flex min-w-0 flex-col gap-4">
-                    {lesson.has_video ? (
+                    {isQuiz ? null : lesson.has_video ? (
                         <VideoPlayer lessonId={lesson.id} className="-mx-4 w-[calc(100%+2rem)] rounded-none sm:mx-0 sm:w-full sm:rounded-lg" />
                     ) : (
                         <VideoPlaceholder message="Video belum tersedia" />
@@ -39,7 +40,7 @@ export default function StudentLessonShow({ course, lesson, lessons, previous, n
 
                     <div className="flex flex-col gap-1">
                         <p className="text-muted-foreground text-xs tabular-nums">
-                            Lesson {lesson.position} dari {lessons.length}
+                            {isQuiz ? 'Soal' : 'Materi'} · Lesson {lesson.position} dari {lessons.length}
                             {lesson.duration_seconds ? ` · ${formatDuration(lesson.duration_seconds)}` : ''}
                         </p>
                         <h1 className="text-2xl font-semibold tracking-tight">{lesson.title}</h1>
@@ -47,7 +48,7 @@ export default function StudentLessonShow({ course, lesson, lessons, previous, n
                     {lesson.summary && <p className="text-muted-foreground max-w-prose text-sm whitespace-pre-line">{lesson.summary}</p>}
 
                     {/* Keyed by lesson so answers reset when moving to another lesson. */}
-                    <LessonQuiz key={lesson.id} questions={questions} />
+                    {isQuiz && <LessonQuiz key={lesson.id} questions={questions} />}
 
                     <nav className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-between" aria-label="Navigasi lesson">
                         {previous ? (
@@ -89,11 +90,12 @@ export default function StudentLessonShow({ course, lesson, lessons, previous, n
                                         className={cn(
                                             'hover:bg-muted flex items-center gap-2 border-l-2 py-2 pr-2 pl-3 text-sm transition-colors',
                                             active ? 'border-foreground font-semibold' : 'border-transparent',
-                                            !item.has_video && !active && 'text-muted-foreground',
+                                            item.type === 'material' && !item.has_video && !active && 'text-muted-foreground',
                                         )}
                                     >
                                         <span className="text-muted-foreground w-5 shrink-0 text-xs tabular-nums">{lessonNumber(item.position)}</span>
                                         <span className="min-w-0 flex-1 truncate">{item.title}</span>
+                                        {item.type === 'quiz' && <span className="text-muted-foreground text-xs font-normal">Soal</span>}
                                         {item.has_video && item.duration_seconds ? (
                                             <span className="text-muted-foreground text-xs font-normal tabular-nums">
                                                 {formatDuration(item.duration_seconds)}

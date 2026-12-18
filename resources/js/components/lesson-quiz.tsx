@@ -1,3 +1,4 @@
+import { EmptyState } from '@/components/empty-state';
 import { Button } from '@/components/ui/button';
 import { type StudentQuestion } from '@/types';
 import axios from 'axios';
@@ -9,15 +10,15 @@ const LETTERS = 'ABCDE';
 type Result = 'correct' | 'wrong' | 'error';
 
 /**
- * Practice questions for a lesson. Answers are checked on the server and not stored.
+ * Questions of a quiz lesson. Answers are checked on the server and not stored.
  */
 export function LessonQuiz({ questions }: { questions: StudentQuestion[] }) {
-    if (questions.length === 0) return null;
+    if (questions.length === 0) return <EmptyState title="Soal belum tersedia." />;
 
     return (
         <section className="flex flex-col gap-4" aria-labelledby="quiz-heading">
             <h2 id="quiz-heading" className="text-base font-semibold">
-                Latihan soal <span className="text-muted-foreground font-normal tabular-nums">· {questions.length}</span>
+                Pilihan ganda <span className="text-muted-foreground font-normal tabular-nums">· {questions.length}</span>
             </h2>
             <ol className="divide-border border-border divide-y border-y">
                 {questions.map((question, i) => (

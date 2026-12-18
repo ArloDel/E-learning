@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Student;
 
+use App\Enums\LessonType;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Lesson;
@@ -89,14 +90,16 @@ class CourseController extends Controller
     }
 
     /**
-     * @return Collection<int, array{id: int, title: string, position: int, has_video: bool, duration_seconds: int|null}>
+     * @return Collection<int, array{id: int, type: LessonType, title: string, position: int, questions_count: int, has_video: bool, duration_seconds: int|null}>
      */
     private function lessonList(Course $course): Collection
     {
-        return $course->lessons()->with('video')->get()->map(fn (Lesson $lesson) => [
+        return $course->lessons()->with('video')->withCount('questions')->get()->map(fn (Lesson $lesson) => [
             'id' => $lesson->id,
+            'type' => $lesson->type,
             'title' => $lesson->title,
             'position' => $lesson->position,
+            'questions_count' => $lesson->questions_count,
             'has_video' => (bool) $lesson->video?->isReady(),
             'duration_seconds' => $lesson->video?->isReady() ? $lesson->video->duration_seconds : null,
         ])->values();

@@ -18,7 +18,7 @@ class LessonQuizTest extends TestCase
     {
         $course = $published ? Course::factory()->published()->create() : Course::factory()->create();
 
-        return Lesson::factory()->for($course)->create()->questions()->create([
+        return Lesson::factory()->quiz()->for($course)->create()->questions()->create([
             'body' => 'Apa itu route?',
             'options' => ['Model', 'URL', 'View'],
             'correct_option' => 1,
@@ -33,6 +33,8 @@ class LessonQuizTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get(route('courses.lessons.show', [$lesson->course->slug, $lesson->id]))
             ->assertInertia(fn (Assert $page) => $page
+                ->where('lesson.type', 'quiz')
+                ->where('lesson.questions_count', 1)
                 ->has('questions', 1)
                 ->where('questions.0.body', 'Apa itu route?')
                 ->where('questions.0.options', ['Model', 'URL', 'View'])
