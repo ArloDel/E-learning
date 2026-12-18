@@ -116,3 +116,6 @@ export interface Question {
     options: string[];
     correct_option: number;
 }
+
+/** What students receive: the answer key stays on the server. */
+export type StudentQuestion = Omit<Question, 'correct_option'>;
