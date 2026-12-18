@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\LessonType;
 use Database\Factories\LessonFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -21,7 +22,12 @@ class Lesson extends Model
      */
     private const REORDER_OFFSET = 100000;
 
+    protected $attributes = [
+        'type' => LessonType::Material->value,
+    ];
+
     protected $fillable = [
+        'type',
         'title',
         'summary',
         'position',
@@ -30,6 +36,7 @@ class Lesson extends Model
     protected function casts(): array
     {
         return [
+            'type' => LessonType::class,
             'position' => 'integer',
         ];
     }
@@ -76,6 +83,11 @@ class Lesson extends Model
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
+    }
+
+    public function isQuiz(): bool
+    {
+        return $this->type === LessonType::Quiz;
     }
 
     /**

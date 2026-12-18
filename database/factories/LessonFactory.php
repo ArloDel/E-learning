@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\LessonType;
 use App\Models\Course;
 use App\Models\Lesson;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -20,5 +21,10 @@ class LessonFactory extends Factory
             'title' => rtrim(fake()->sentence(3), '.'),
             'summary' => fake()->optional()->sentence(12),
         ];
+    }
+
+    public function quiz(): static
+    {
+        return $this->state(['type' => LessonType::Quiz]);
     }
 }
