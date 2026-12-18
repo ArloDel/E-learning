@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\LessonController;
 use App\Http\Controllers\Admin\LessonVideoController;
 use App\Http\Controllers\Admin\QuestionController;
+use App\Http\Controllers\Student\CheckAnswerController;
 use App\Http\Controllers\Student\CourseController as StudentCourseController;
 use App\Http\Controllers\VideoStreamController;
 use Illuminate\Http\Request;
@@ -28,6 +29,7 @@ Route::middleware('auth')->group(function () {
     Route::get('courses/{course:slug}/lessons/{lesson}', [StudentCourseController::class, 'lesson'])
         ->scopeBindings()
         ->name('courses.lessons.show');
+    Route::post('questions/{question}/check', CheckAnswerController::class)->name('questions.check');
 
     // Private video stream (authorized per request, supports Range).
     Route::get('lessons/{lesson}/video', VideoStreamController::class)->name('lessons.video');
