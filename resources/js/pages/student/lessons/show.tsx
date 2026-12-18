@@ -1,9 +1,10 @@
+import { LessonQuiz } from '@/components/lesson-quiz';
 import { Button } from '@/components/ui/button';
 import { VideoPlaceholder, VideoPlayer } from '@/components/video-player';
 import StudentLayout from '@/layouts/student-layout';
 import { formatDuration, lessonNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { type BreadcrumbItem, type StudentLesson } from '@/types';
+import { type BreadcrumbItem, type StudentLesson, type StudentQuestion } from '@/types';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 
@@ -13,9 +14,10 @@ interface Props {
     lessons: StudentLesson[];
     previous: StudentLesson | null;
     next: StudentLesson | null;
+    questions: StudentQuestion[];
 }
 
-export default function StudentLessonShow({ course, lesson, lessons, previous, next }: Props) {
+export default function StudentLessonShow({ course, lesson, lessons, previous, next, questions }: Props) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Course', href: route('courses.index') },
         { title: course.title, href: route('courses.show', course.slug) },
@@ -43,6 +45,9 @@ export default function StudentLessonShow({ course, lesson, lessons, previous, n
                         <h1 className="text-2xl font-semibold tracking-tight">{lesson.title}</h1>
                     </div>
                     {lesson.summary && <p className="text-muted-foreground max-w-prose text-sm whitespace-pre-line">{lesson.summary}</p>}
+
+                    {/* Keyed by lesson so answers reset when moving to another lesson. */}
+                    <LessonQuiz key={lesson.id} questions={questions} />
 
                     <nav className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-between" aria-label="Navigasi lesson">
                         {previous ? (
