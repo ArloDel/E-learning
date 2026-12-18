@@ -53,6 +53,20 @@ class LessonManagementTest extends TestCase
         }
     }
 
+    public function test_course_page_shows_type_and_question_count()
+    {
+        Lesson::factory()->for($this->course)->create();
+        Lesson::factory()->quiz()->for($this->course)->create()
+            ->questions()->create(['body' => 'Q', 'options' => ['A', 'B'], 'correct_option' => 0]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.courses.show', $this->course))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('course.lessons.0.type', 'material')
+                ->where('course.lessons.1.type', 'quiz')
+                ->where('course.lessons.1.questions_count', 1));
+    }
+
     public function test_type_cannot_change_after_creation()
     {
         $lesson = Lesson::factory()->quiz()->for($this->course)->create();

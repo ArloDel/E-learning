@@ -56,9 +56,11 @@ export interface LessonVideo {
 
 export interface Lesson {
     id: number;
+    type: LessonType;
     title: string;
     summary: string | null;
     position: number;
+    questions_count: number;
     video: LessonVideo | null;
 }
 

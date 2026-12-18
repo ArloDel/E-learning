@@ -146,7 +146,11 @@ function SortableRow({ lesson, number, isFirst, isLast, disabled, onUp, onDown, 
             >
                 <span className="truncate text-sm font-medium hover:underline">{lesson.title}</span>
                 <span className="flex items-center gap-2 md:ml-auto">
-                    <StatusBadge status={lesson.video?.status ?? 'none'} />
+                    {lesson.type === 'quiz' ? (
+                        <span className="text-muted-foreground text-xs tabular-nums">Soal · {lesson.questions_count}</span>
+                    ) : (
+                        <StatusBadge status={lesson.video?.status ?? 'none'} />
+                    )}
                     {lesson.video?.status === 'ready' && lesson.video.duration_seconds ? (
                         <span className="text-muted-foreground text-xs tabular-nums">{formatDuration(lesson.video.duration_seconds)}</span>
                     ) : null}
@@ -171,7 +175,7 @@ function SortableRow({ lesson, number, isFirst, isLast, disabled, onUp, onDown, 
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                         <DropdownMenuItem asChild>
-                            <Link href={route('admin.lessons.edit', lesson.id)}>Edit & video</Link>
+                            <Link href={route('admin.lessons.edit', lesson.id)}>{lesson.type === 'quiz' ? 'Edit & soal' : 'Edit & video'}</Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={onDelete}>
                             Hapus lesson

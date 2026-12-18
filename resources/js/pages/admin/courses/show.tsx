@@ -161,7 +161,7 @@ export default function AdminCourseShow({ course }: { course: Course }) {
                 open={lessonToDelete !== null}
                 onOpenChange={(open) => !open && !deleting && setLessonToDelete(null)}
                 title="Hapus lesson?"
-                description={`"${lessonToDelete?.title}" dan video-nya akan dihapus permanen. Urutan lesson lain akan dirapatkan.`}
+                description={`"${lessonToDelete?.title}" dan ${lessonToDelete?.type === 'quiz' ? 'soalnya' : 'videonya'} akan dihapus permanen. Urutan lesson lain akan dirapatkan.`}
                 onConfirm={destroyLesson}
                 processing={deleting}
             />

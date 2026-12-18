@@ -63,7 +63,7 @@ class CourseController extends Controller
     public function show(Course $course): Response
     {
         LessonVideo::expireStale();
-        $course->load(['lessons.video']);
+        $course->load(['lessons' => fn ($q) => $q->with('video')->withCount('questions')]);
 
         return Inertia::render('admin/courses/show', [
             'course' => [
@@ -75,9 +75,11 @@ class CourseController extends Controller
                 'published_at' => $course->published_at,
                 'lessons' => $course->lessons->map(fn ($lesson) => [
                     'id' => $lesson->id,
+                    'type' => $lesson->type,
                     'title' => $lesson->title,
                     'summary' => $lesson->summary,
                     'position' => $lesson->position,
+                    'questions_count' => $lesson->questions_count,
                     'video' => $lesson->video?->only(['id', 'status', 'original_name', 'duration_seconds', 'error_message']),
                 ]),
             ],
