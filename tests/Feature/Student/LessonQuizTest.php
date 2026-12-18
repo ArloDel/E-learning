@@ -7,6 +7,7 @@ use App\Models\Lesson;
 use App\Models\Question;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class LessonQuizTest extends TestCase
@@ -22,6 +23,20 @@ class LessonQuizTest extends TestCase
             'options' => ['Model', 'URL', 'View'],
             'correct_option' => 1,
         ]);
+    }
+
+    public function test_lesson_page_lists_questions_without_the_answer_key()
+    {
+        $question = $this->question();
+        $lesson = $question->lesson;
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('courses.lessons.show', [$lesson->course->slug, $lesson->id]))
+            ->assertInertia(fn (Assert $page) => $page
+                ->has('questions', 1)
+                ->where('questions.0.body', 'Apa itu route?')
+                ->where('questions.0.options', ['Model', 'URL', 'View'])
+                ->missing('questions.0.correct_option'));
     }
 
     public function test_student_is_told_whether_the_answer_is_correct()

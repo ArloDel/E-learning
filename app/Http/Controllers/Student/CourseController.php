@@ -78,6 +78,8 @@ class CourseController extends Controller
             'lessons' => $lessons,
             'previous' => $lessons[$index - 1] ?? null,
             'next' => $lessons[$index + 1] ?? null,
+            // Without correct_option: the answer key stays on the server.
+            'questions' => $lesson->questions()->get(['id', 'body', 'options']),
         ]);
     }
 
